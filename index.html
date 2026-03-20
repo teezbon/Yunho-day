@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATEEZ TWIBBON</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'HELVETICA', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .description {
+            font-size: 1.3rem;
+            color: #b0b0b0;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .twibbon-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 500px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #twibbonCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+
+        #twibbonCanvas:active {
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            color: #ccc;
+            font-weight: 500;
+        }
+
+        .control-group input[type="range"] {
+            width: 150px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a90e2;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-btn {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.3);
+        }
+
+        .file-input-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(74, 144, 226, 0.4);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            margin-top: 20px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        .download-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .canvas-wrapper {
+                height: 350px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">ATEEZ TWIBBON</h1>
+            <p class="description">Let's celebrate Yunho birthday with this twibbon and use #DreamingForYunho on your display name </p>
+        </div>
+
+        <div class="twibbon-container">
+            <div class="canvas-wrapper">
+                <canvas id="twibbonCanvas" width="600" height="600"></canvas>
+            </div>
+
+            <div class="controls">
+                <div class="file-input-wrapper">
+                    <input type="file" id="photoInput" accept="image/*" style="display: none;">
+                    <label for="photoInput" class="file-input-btn"> SELECT PICTURE</label>
+                </div>
+
+                <div class="control-group">
+                    <label> Zoom</label>
+                    <input type="range" id="zoomSlider" min="0.1" max="2" step="0.05" value="0.5">
+                    <span id="zoomValue">50%</span>
+                </div>
+
+                <div class="control-group">
+                    <label> Posisi Y</label>
+                    <input type="range" id="positionYSlider" min="-200" max="200" step="1" value="0">
+                    <span id="positionYValue">0px</span>
+                </div>
+
+                <div class="control-group">
+                    <label> Posisi X</label>
+                    <input type="range" id="positionXSlider" min="-200" max="200" step="1" value="0">
+                    <span id="positionXValue">0px</span>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button id="downloadBtn" class="download-btn" disabled> Download Twibbon</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TwibbonMaker {
+            constructor() {
+                this.canvas = document.getElementById('twibbonCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.userImage = null;
+                this.twibbonImage = new Image();
+                this.scale = 0.5;
+                this.positionX = 0;
+                this.positionY = 0;
+                this.isDragging = false;
+                this.dragStart = { x: 0, y: 0 };
+
+                // GANTI INI DENGAN LINK PNG TWIBBON KAMU
+                this.twibbonImage.src = 'https://via.placeholder.com/600x600/1a1a2e/ffffff?text=TWIBBON+PNG'; 
+                // Upload PNG twibbon kamu ke hosting (Imgur, GitHub, etc) dan ganti URL di atas
+
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.draw();
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            setupEventListeners() {
+                const photoInput = document.getElementById('photoInput');
+                const zoomSlider = document.getElementById('zoomSlider');
+                const positionYSlider = document.getElementById('positionYSlider');
+                const positionXSlider = document.getElementById('positionXSlider');
+                const downloadBtn = document.getElementById('downloadBtn');
+
+                photoInput.addEventListener('change', (e) => this.loadUserImage(e));
+                zoomSlider.addEventListener('input', (e) => this.updateScale(e.target.value));
+                positionYSlider.addEventListener('input', (e) => this.updatePositionY(e.target.value));
+                positionXSlider.addEventListener('input', (e) => this.updatePositionX(e.target.value));
+                downloadBtn.addEventListener('click', () => this.download());
+
+                // Drag events
+                this.canvas.addEventListener('mousedown', (e) => this.startDrag(e));
+                this.canvas.addEventListener('mousemove', (e) => this.drag(e));
+                this.canvas.addEventListener('mouseup', () => this.stopDrag());
+                this.canvas.addEventListener('mouseleave', () => this.stopDrag());
+
+                // Touch events for mobile
+                this.canvas.addEventListener('touchstart', (e) => this.startDrag(e.touches[0]));
+                this.canvas.addEventListener('touchmove', (e) => this.drag(e.touches[0]));
+                this.canvas.addEventListener('touchend', () => this.stopDrag());
+            }
+
+            loadUserImage(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.userImage = new Image();
+                        this.userImage.onload = () => {
+                            this.resetTransform();
+                            this.updateDownloadButton();
+                            this.draw();
+                        };
+                        this.userImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            updateScale(value) {
+                this.scale = parseFloat(value);
+                document.getElementById('zoomValue').textContent = Math.round(this.scale * 100) + '%';
+                this.draw();
+                this.updateDownloadButton();
+            }
+
+            updatePositionY(value) {
+                this.positionY = parseInt(value);
+                document.getElementById('positionYValue').textContent = value + 'px';
+                this.draw();
+            }
+
+            updatePositionX(value) {
+                this.positionX = parseInt(value);
+                document.getElementById('positionXValue').textContent = value + 'px';
+                this.draw();
+            }
+
+            resetTransform() {
+                this.scale = 0.5;
+                this.positionX = 0;
+                this.positionY = 0;
+                document.getElementById('zoomSlider').value = 0.5;
+                document.getElementById('positionYSlider').value = 0;
+                document.getElementById('positionXSlider').value = 0;
+                document.getElementById('zoomValue').textContent = '50%';
+                document.getElementById('positionYValue').textContent = '0px';
+                document.getElementById('positionXValue').textContent = '0px';
+            }
+
+            startDrag(e) {
+                if (!this.userImage) return;
+                this.isDragging = true;
+                this.dragStart = { x: e.clientX, y: e.clientY };
+            }
+
+            drag(e) {
+                if (!this.isDragging || !this.userImage) return;
+                
+                const deltaX = e.clientX - this.dragStart.x;
+                const deltaY = e.clientY - this.dragStart.y;
+                
+                this.positionX += deltaX * 0.5;
+                this.positionY += deltaY * 0.5;
+                
+                this.dragStart = { x: e.clientX, y: e.clientY };
+                
+                document.getElementById('positionXSlider').value = this.positionX;
+                document.getElementById('positionXValue').textContent = Math.round(this.positionX) + 'px';
+                document.getElementById('positionYSlider').value = this.positionY;
+                document.getElementById('positionYValue').textContent = Math.round(this.positionY) + 'px';
+                
+                this.draw();
+            }
+
+            stopDrag() {
+                this.isDragging = false;
+            }
+
+            draw() {
+                const ctx = this.ctx;
+                const canvas = this.canvas;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw twibbon background
+                if (this.twibbonImage.complete) {
+                    ctx.drawImage(this.twibbonImage, 0, 0, canvas.width, canvas.height);
+                }
+                
+                // Draw user image
+                if (this.userImage && this.userImage.complete) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'destination-atop';
+                    
+                    const imgWidth = this.userImage.width * this.scale;
+                    const imgHeight = this.userImage.height * this.scale;
+                    
+                    ctx.drawImage(
+                        this.userImage,
+                        (canvas.width - imgWidth) / 2 + this.positionX,
+                        (canvas.height - imgHeight) / 2 + this.positionY,
+                        imgWidth,
+                        imgHeight
+                    );
+                    
+                    ctx.restore();
+                }
+            }
+
+            updateDownloadButton() {
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.disabled = !this.userImage || !this.twibbonImage.complete;
+            }
+
+            resizeCanvas() {
+                const rect = this.canvas.getBoundingClientRect();
+                this.canvas.width = Math.min(600, rect.width - 40);
+                this.canvas.height = this.canvas.width;
+                this.draw();
+            }
+
+            download() {
+                const link = document.createElement('a');
+                link.download = 'ateez-twibbon.png';
+                link.href = this.canvas.toDataURL('image/png');
+                link.click();
+            }
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            new TwibbonMaker();
+        });
+    </script>
+</body>
+  </html>
